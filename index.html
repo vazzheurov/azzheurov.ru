@@ -380,7 +380,27 @@ a{color:inherit}
 }
 
 .stair-cap{margin:0 0 12px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase;font-size:11px}
+
+/* touch devices + no-JS fallback (iOS file previews run without JavaScript) */
+.more-btn{position:relative;z-index:2;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.collapsible>div{min-height:0}
+html:not(.js) .reveal,html:not(.js) .fade,html:not(.js) .ln--mkt.draw{opacity:1;transform:none}
+html:not(.js) .draw{stroke-dashoffset:0}
+html:not(.js) .grow,html:not(.js) .growx{transform:none}
+html:not(.js) .collapsible{grid-template-rows:1fr}
+html:not(.js) .case .measures{display:grid}
+html:not(.js) .more-btn{display:none}
+/* tablet layout */
+@media(max-width:900px){
+  .strat__path svg{max-width:420px}
+  #case-ltv .chart svg{max-width:420px;margin-inline:auto}
+}
+@media(min-width:761px) and (max-width:1024px){
+  .career li{grid-template-columns:150px minmax(0,.9fr) minmax(0,1.3fr)}
+}
+.contact a.huge span{white-space:nowrap}
 </style>
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
@@ -823,7 +843,14 @@ a{color:inherit}
 
 <script>
 (function(){
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // case expand (bound first, so a failure in the animation code below can't block it)
+  document.querySelectorAll(".case").forEach(c=>{
+    const b = c.querySelector(".more-btn"); if(!b) return;
+    b.addEventListener("click",()=>{ const o = c.classList.toggle("is-open"); b.setAttribute("aria-expanded", o); b.querySelector("em").textContent = o ? "Свернуть" : "Ситуация и решения"; });
+  });
+  if(location.hash==="#open") document.querySelectorAll(".case .more-btn").forEach(b=>b.click());
+  try{
+  const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   // path lengths for draw animation
   document.querySelectorAll("path.draw:not(.ln--mkt)").forEach(p=>{
     try{ const L = Math.ceil(p.getTotalLength())+4; p.style.setProperty("--len", L); }catch(e){}
@@ -849,12 +876,7 @@ a{color:inherit}
     },{threshold:.25, rootMargin:"0px 0px -8% 0px"});
     targets.forEach(el=>io.observe(el));
   }
-  // case expand
-  document.querySelectorAll(".case").forEach(c=>{
-    const b = c.querySelector(".more-btn");
-    b.addEventListener("click",()=>{ const o = c.classList.toggle("is-open"); b.setAttribute("aria-expanded", o); b.querySelector("em").textContent = o ? "Свернуть" : "Ситуация и решения"; });
-  });
-  if(location.hash==="#open") document.querySelectorAll(".case").forEach(c=>c.querySelector(".more-btn").click());
+  }catch(e){ document.documentElement.classList.remove("js"); }
   // progress
   const bar = document.getElementById("progress");
   const onScroll = ()=>{ const h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX("+(h>0?scrollY/h:0)+")"; };
